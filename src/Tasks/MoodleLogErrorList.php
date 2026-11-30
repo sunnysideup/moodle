@@ -43,9 +43,7 @@ class MoodleLogErrorList extends BuildTask
                 )->exists();
             if ((bool) $successLater === false || $input->getOption('all')) {
                 $email = $log->Member()->Email;
-                if (! isset($this->byEmail[$email])) {
-                    $this->byEmail[$email] = [];
-                }
+                $this->byEmail[$email] ??= [];
 
                 $this->byEmail[$email][] = [
                     'ErrorMessage' => $log->ErrorMessage,

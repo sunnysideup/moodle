@@ -156,7 +156,7 @@ class DoMoodleThings
         $member = $member ?: Security::getCurrentUser();
         if ($member) {
             $outcome = false;
-            if ($group && $group->MoodleUid) {
+            if ($group instanceof Group && $group->MoodleUid) {
                 $outcome = true;
                 if (! $member->IsRegisteredOnCourse($group)) {
                     $obj = Injector::inst()->get(EnrolUser::class);
@@ -224,9 +224,9 @@ class DoMoodleThings
                 $member->MoodleUid = $array['id'];
                 $member->write();
             }
-
             return true;
-        } elseif ($member->MoodleUid) {
+        }
+        if ($member->MoodleUid) {
             // reset member
             $member->MoodleUid = 0;
             $member->write();
