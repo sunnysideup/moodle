@@ -576,7 +576,7 @@ class MoodleWebservice
 
         $this->setopt($options);
         // reset before set options
-        curl_setopt($curl, CURLOPT_HEADERFUNCTION, fn ($ch, string $header): int => $this->formatHeader($ch, $header));
+        curl_setopt($curl, CURLOPT_HEADERFUNCTION, $this->formatHeader(...));
 
         if (empty($this->header)) {
             $this->setHeader([
@@ -728,9 +728,7 @@ class MoodleWebservice
     private function delete(string $url, ?array $params = [], ?array $options = []): bool
     {
         $options['CURLOPT_CUSTOMREQUEST'] = 'DELETE';
-        if (! isset($options['CURLOPT_USERPWD'])) {
-            $options['CURLOPT_USERPWD'] = 'anonymous: noreply@moodle.org';
-        }
+        $options['CURLOPT_USERPWD'] ??= 'anonymous: noreply@moodle.org';
 
         return $this->request($url, $options);
     }
