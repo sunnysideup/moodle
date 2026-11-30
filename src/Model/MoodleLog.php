@@ -73,7 +73,7 @@ class MoodleLog extends DataObject
         // remove passwords
         try {
             if ($this->Params && strpos($this->Params, 'password')) {
-                $array = unserialize($this->Params);
+                $array = unserialize($this->Params, ['allowed_classes' => false]);
                 $array = $this->removeKey($array, 'Password');
                 $this->Params = serialize($array);
             }
@@ -85,7 +85,7 @@ class MoodleLog extends DataObject
         // retrieve actual error
         try {
             if ($this->Error && ! $this->ErrorMessage) {
-                $string = unserialize($this->Error);
+                $string = unserialize($this->Error, ['allowed_classes' => false]);
                 $debuginfoArray = json_decode((string) $string, true);
                 $this->ErrorMessage = $debuginfoArray['debuginfo'] ?? '';
             }
@@ -140,19 +140,16 @@ class MoodleLog extends DataObject
         return '/admin/moodle/Sunnysideup-Moodle-Model-MoodleLog/EditForm/field/Sunnysideup-Moodle-Model-MoodleLog/item/' . $this->ID . '/edit';
     }
 
-    protected function removeKey(array $array, string $key)
+    protected function removeKey(array $array, string $key): array
     {
-        if (is_array($array)) {
-            if (array_key_exists($key, $array)) {
-                unset($array[$key]);
-            }
-
-            foreach ($array as $element) {
-                if (is_array($element)) {
-                    $this->removeKey($element, $key);
-                }
+        unset($array[$key]);
+        foreach ($array as $k => $element) {
+            if (is_array($element)) {
+                $array[$k] = $this->removeKey($element, $key);
             }
         }
+
+        return $array;
     }
 
 
